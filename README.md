@@ -44,7 +44,7 @@ $ yum install libcs50
 
 1. Download the latest release from https://github.com/cs50/libcs50/releases
 1. Extract `libcs50-*.*`
-1. `cd libcs50-*`
+1. `cd libcs50-*/`
 1. `sudo make install`
 
 By default, we install to `/usr/local`. If you'd like to change the installation location, run
@@ -63,12 +63,12 @@ export LD_LIBRARY_PATH=$HOME/.local/lib
 Add `export LIBRARY_PATH=/usr/local/lib` to your `.bashrc`.
 1. If, when compiling a program, you see `fatal error: 'cs50.h' file not found`:
 Add `export C_INCLUDE_PATH=/usr/local/include` to your `.bashrc`.
-1. If, when executing a program, you see `error while loading shared libraries: libcs50.so.8: cannot open shared object file: No such file or directory`:
+1. If, when executing a program, you see `error while loading shared libraries: libcs50.so.11: cannot open shared object file: No such file or directory`:
 Add `export LD_LIBRARY_PATH=/usr/local/lib` to your `.bashrc`.
-1. If, when compiling a program, you see `collect2: error: ld returned 1 exit status    make: *** [<builtin>: hello] Error 1`:
-Add `export LDLIBS=-lcs50` to your `.bashrc`.
+1. If, when compiling a program, you see ``undefined reference to `get_string'`` (or, on a Mac, `"_get_string", referenced from:`):
+Add `export LDLIBS=-lcs50` to your `.bashrc` and compile with `make`, or put `-lcs50` at the end of your `gcc` or `clang` command.
 
-Close and reopen any terminal windows.
+On a Mac, use `.zshrc` instead of `.bashrc`. Close and reopen any terminal windows.
 
 ## Usage
 

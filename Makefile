@@ -71,8 +71,10 @@ install: all
 	umask 022 && ln -sf $(LIB_VERSION) $(DESTDIR)/lib/$(LIB_BASE)
 	install -m 644 $(MANS) $(DESTDIR)/$(MANDIR)
 
+# ldconfig needs root, so also create the link that it would
 ifeq ($(OS),Linux)
-	ldconfig $(DESTDIR)/lib
+	ln -sf $(LIB_VERSION) $(DESTDIR)/lib/$(LIB_MAJOR)
+	@PATH="$$PATH:/usr/sbin:/sbin" ldconfig $(DESTDIR)/lib || echo "Could not run ldconfig, which needs root. Set LD_LIBRARY_PATH instead, as README.md explains."
 endif
 
 .PHONY: clean

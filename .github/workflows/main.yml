@@ -1,7 +1,7 @@
 on: push
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - name: Build packages for linux/arm64 platform
@@ -15,6 +15,7 @@ jobs:
 
           # Build packages on aarch64 architecture
           docker run \
+            -e CFLAGS=-Werror \
             -e DEBIAN_FRONTEND=noninteractive \
             --platform linux/arm64 \
             --rm \
@@ -35,12 +36,31 @@ jobs:
 
       - name: Build packages for linux/amd64 platform
         run: |
-          sudo apt-get install -y rpm
-          sudo gem install fpm package_cloud
-          make deb
-          make rpm
-          sudo cp build/deb/*.deb ${PWD}/artifacts
-          sudo cp build/rpm/*.rpm ${PWD}/artifacts
+
+          # Build on Ubuntu 22.04 like above, not on the runner, since packages built on
+          # a newer release need a newer glibc than the older releases we deploy to have
+          docker run \
+            -e CFLAGS=-Werror \
+            -e DEBIAN_FRONTEND=noninteractive \
+            --platform linux/amd64 \
+            --rm \
+            --tty \
+            --volume "${PWD}/artifacts:/artifacts" \
+            --volume "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}" \
+            --workdir "${GITHUB_WORKSPACE}" \
+            ubuntu:22.04 \
+            /bin/bash -c \
+            "apt-get update && \
+            apt-get -qq install -y build-essential gem rpm ruby-full && \
+            gem install fpm && \
+            make deb && \
+            make rpm && \
+            cp build/deb/*.deb /artifacts && \
+            cp build/rpm/*.rpm /artifacts && \
+            rm -rf build"
+
+          # Used by the Deploy step
+          sudo gem install package_cloud
 
       - name: Deploy
         if: ${{ github.ref == 'refs/heads/main' }}

@@ -7,7 +7,7 @@ MANDIR ?= share/man/man3
 
 SRC := src/cs50.c
 INCLUDE := src/cs50.h
-MANS := $(wildcard docs/*.3.gz)
+MANS := $(patsubst docs/%,build/man/%.gz,$(wildcard docs/*.3))
 TEST_SOURCES := $(wildcard tests/*.c)
 TEST_PROGRAMS := $(patsubst tests/%.c,build/tests/%,$(TEST_SOURCES))
 
@@ -62,6 +62,13 @@ $(LIBS): $(SRC) $(INCLUDE) Makefile
 build/lib/$(LIB_BASE): build/lib/$(LIB_MAJOR)
 
 build/lib/$(LIB_MAJOR): build/lib/$(LIB_VERSION)
+
+# Don't keep a page that couldn't be compressed
+.DELETE_ON_ERROR:
+
+build/man/%.gz: docs/%
+	mkdir -p build/man
+	gzip -9 -n -c $< > $@
 
 # Compile the interactive example programs in tests/.
 .PHONY: test

@@ -1,0 +1,67 @@
+.TH get_int 3 2026-12-29 CS50 "CS50 Programmer's Manual"
+.SH NAME
+get_int \- prompt user for an int
+.SH LIBRARY
+CS50 Library for C
+.RI ( libcs50 ,\~ \-lcs50 )
+.SH SYNOPSIS
+.nf
+.B #include <cs50.h>
+.P
+.BI "int get_int(const char *" format ", ...);"
+.fi
+.SH DESCRIPTION
+The
+.BR get_int ()
+function prompts the user for a line of text from standard input
+and returns the equivalent
+.IR int .
+If the text does not represent an
+.I int
+or would cause overflow,
+the user is prompted again.
+.P
+The prompt is formatted like
+.BR printf (3).
+.SH RETURN VALUE
+The
+.I int
+equivalent to the line read from standard input,
+in
+.RB [ INT_MIN ,\~ INT_MAX ).
+If a line can't be read,
+.B INT_MAX
+is returned.
+.SH EXAMPLES
+.EX
+#include <cs50.h>
+#include <stdio.h>
+\&
+int main(void)
+{
+    // attempt to read int from stdin
+    int i = get_int("Enter int: ");
+\&
+    // ensure int was read successfully
+    if (i == INT_MAX)
+    {
+        return 1;
+    }
+\&
+    int next = get_int("You just entered %i. Enter another int: ", i);
+\&
+    if (next == INT_MAX)
+    {
+        return 1;
+    }
+\&
+    printf("The last int you entered was %i\[rs]n", next);
+}
+.EE
+.SH SEE ALSO
+.BR get_char (3),
+.BR get_double (3),
+.BR get_float (3),
+.BR get_long (3),
+.BR get_string (3),
+.BR printf (3)

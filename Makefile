@@ -38,7 +38,14 @@ endif
 LIBS := $(addprefix build/lib/, $(LIB_BASE) $(LIB_MAJOR) $(LIB_VERSION))
 
 .PHONY: all
-all: $(LIBS) $(MANS)
+all: supported $(LIBS) $(MANS)
+
+# Stop on other systems, where there would be no library to build
+.PHONY: supported
+supported:
+ifndef LIB_VERSION
+	$(error libcs50 can only be built on Linux and macOS, not $(or $(OS),this system). For Windows, see README.md)
+endif
 
 $(LIBS): $(SRC) $(INCLUDE) Makefile
 	$(CC) $(CFLAGS) -fPIC -shared $(LINKER_FLAGS) $(LDFLAGS) -o $(LIB_VERSION) $(SRC)

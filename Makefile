@@ -63,9 +63,13 @@ build/tests/%: tests/%.c $(SRC) $(INCLUDE) Makefile
 
 .PHONY: install
 install: all
-	mkdir -p $(addprefix $(DESTDIR)/, src lib include $(MANDIR))
-	cp -R $(filter-out deb, $(wildcard build/*)) $(DESTDIR)
-	cp -R $(MANS) $(DESTDIR)/$(MANDIR)
+	umask 022 && mkdir -p $(addprefix $(DESTDIR)/, src lib include $(MANDIR))
+	install -m 644 build/$(SRC) $(DESTDIR)/src
+	install -m 644 build/include/$(notdir $(INCLUDE)) $(DESTDIR)/include
+	install -m 644 build/lib/$(LIB_STATIC) $(DESTDIR)/lib
+	install -m 755 build/lib/$(LIB_VERSION) $(DESTDIR)/lib
+	umask 022 && ln -sf $(LIB_VERSION) $(DESTDIR)/lib/$(LIB_BASE)
+	install -m 644 $(MANS) $(DESTDIR)/$(MANDIR)
 
 ifeq ($(OS),Linux)
 	ldconfig $(DESTDIR)/lib

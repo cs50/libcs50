@@ -46,16 +46,29 @@
 #include <stddef.h>
 
 /**
+ * Asks compiler, if GCC or Clang, to check format strings' arguments.
+ */
+#if defined(__GNUC__) || defined(__clang__)
+#define CS50_PRINTF(format_index, first_arg) __attribute__((format(printf, format_index, first_arg)))
+#else
+#define CS50_PRINTF(format_index, first_arg)
+#endif
+
+/**
  * Our own type for (pointers to) strings.
  */
 typedef char *string;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * Prompts user for a line of text from standard input and returns the
  * equivalent char; if text is not a single char, user is prompted
  * to retry. If line can't be read, returns CHAR_MAX.
  */
-char get_char(const char *format, ...) __attribute__((format(printf, 1, 2)));
+char get_char(const char *format, ...) CS50_PRINTF(1, 2);
 
 /**
  * Prompts user for a line of text from standard input and returns the
@@ -63,7 +76,7 @@ char get_char(const char *format, ...) __attribute__((format(printf, 1, 2)));
  * a double or if value would cause underflow or overflow, user is
  * prompted to retry. If line can't be read, returns DBL_MAX.
  */
-double get_double(const char *format, ...) __attribute__((format(printf, 1, 2)));
+double get_double(const char *format, ...) CS50_PRINTF(1, 2);
 
 /**
  * Prompts user for a line of text from standard input and returns the
@@ -71,7 +84,7 @@ double get_double(const char *format, ...) __attribute__((format(printf, 1, 2)))
  * a float or if value would cause underflow or overflow, user is prompted
  * to retry. If line can't be read, returns FLT_MAX.
  */
-float get_float(const char *format, ...) __attribute__((format(printf, 1, 2)));
+float get_float(const char *format, ...) CS50_PRINTF(1, 2);
 
 /**
  * Prompts user for a line of text from standard input and returns the
@@ -79,7 +92,7 @@ float get_float(const char *format, ...) __attribute__((format(printf, 1, 2)));
  * or would cause underflow or overflow, user is prompted to retry. If line
  * can't be read, returns INT_MAX.
  */
-int get_int(const char *format, ...) __attribute__((format(printf, 1, 2)));
+int get_int(const char *format, ...) CS50_PRINTF(1, 2);
 
 /**
  * Prompts user for a line of text from standard input and returns the
@@ -87,7 +100,7 @@ int get_int(const char *format, ...) __attribute__((format(printf, 1, 2)));
  * [-2^63, 2^63 - 1) or would cause underflow or overflow, user is
  * prompted to retry. If line can't be read, returns LONG_MAX.
  */
-long get_long(const char *format, ...) __attribute__((format(printf, 1, 2)));
+long get_long(const char *format, ...) CS50_PRINTF(1, 2);
 
 /**
  * Prompts user for a line of text from standard input and returns the
@@ -95,7 +108,7 @@ long get_long(const char *format, ...) __attribute__((format(printf, 1, 2)));
  * [-2^63, 2^63 - 1) or would cause underflow or overflow, user is
  * prompted to retry. If line can't be read, returns LLONG_MAX.
  */
-long long get_long_long(const char *format, ...) __attribute__((format(printf, 1, 2)));
+long long get_long_long(const char *format, ...) CS50_PRINTF(1, 2);
 
 /**
  * Prompts user for a line of text from standard input and returns
@@ -105,7 +118,11 @@ long long get_long_long(const char *format, ...) __attribute__((format(printf, 1
  * upon error or no input whatsoever (i.e., just EOF). Stores string
  * on heap, but library's destructor frees memory on program's exit.
  */
-string get_string(va_list *args, const char *format, ...) __attribute__((format(printf, 2, 3)));
+string get_string(va_list *args, const char *format, ...) CS50_PRINTF(2, 3);
 #define get_string(...) get_string(NULL, __VA_ARGS__)
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

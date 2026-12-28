@@ -1,4 +1,4 @@
-VERSION := 11.0.4
+VERSION := 11.0.5
 MAJOR_VERSION := $(shell echo $(VERSION) | cut -d'.' -f1)
 
 # installation directory (/usr/local by default)
@@ -8,8 +8,11 @@ MANDIR ?= share/man/man3
 SRC := src/cs50.c
 INCLUDE := src/cs50.h
 MANS := $(wildcard docs/*.3.gz)
+TEST_SOURCES := $(wildcard tests/*.c)
+TEST_PROGRAMS := $(patsubst tests/%.c,build/tests/%,$(TEST_SOURCES))
 
-CFLAGS=-Wall -Wextra -Werror -pedantic -std=c11
+# Added to any CFLAGS in the environment
+CFLAGS += -Wall -Wextra -pedantic -std=c11
 BASENAME=libcs50
 LIB_STATIC=$(BASENAME).a
 LIB_OBJ=$(BASENAME).o
@@ -27,7 +30,9 @@ else ifeq ($(OS),Darwin)
 	LIB_BASE := $(BASENAME).dylib
 	LIB_MAJOR := $(BASENAME)-$(MAJOR_VERSION).dylib
 	LIB_VERSION := $(BASENAME)-$(VERSION).dylib
-	LINKER_FLAGS := -Wl,-install_name,$(LIB_VERSION)
+	# Programs look for the library at this path when they start. The library must be
+	# rebuilt if DESTDIR changes, and the shell expands any ~ as it does when installing.
+	LINKER_FLAGS := -Wl,-install_name,"$(abspath $(shell echo $(DESTDIR)))/lib/$(LIB_VERSION)"
 endif
 
 LIBS := $(addprefix build/lib/, $(LIB_BASE) $(LIB_MAJOR) $(LIB_VERSION))
@@ -36,7 +41,7 @@ LIBS := $(addprefix build/lib/, $(LIB_BASE) $(LIB_MAJOR) $(LIB_VERSION))
 all: $(LIBS) $(MANS)
 
 $(LIBS): $(SRC) $(INCLUDE) Makefile
-	$(CC) $(CFLAGS) -fPIC -shared $(LINKER_FLAGS) -o $(LIB_VERSION) $(SRC)
+	$(CC) $(CFLAGS) -fPIC -shared $(LINKER_FLAGS) $(LDFLAGS) -o $(LIB_VERSION) $(SRC)
 	$(CC) $(CFLAGS) -c -o $(LIB_OBJ) $(SRC)
 	ar rcs $(LIB_STATIC) $(LIB_OBJ)
 	chmod 644 $(LIB_STATIC)
@@ -51,14 +56,28 @@ build/lib/$(LIB_BASE): build/lib/$(LIB_MAJOR)
 
 build/lib/$(LIB_MAJOR): build/lib/$(LIB_VERSION)
 
+# Compile the interactive example programs in tests/.
+.PHONY: test
+test: $(TEST_PROGRAMS)
+
+build/tests/%: tests/%.c $(SRC) $(INCLUDE) Makefile
+	mkdir -p build/tests
+	$(CC) $(CFLAGS) $(LDFLAGS) -Isrc -o $@ $< $(SRC)
+
 .PHONY: install
 install: all
-	mkdir -p $(addprefix $(DESTDIR)/, src lib include $(MANDIR))
-	cp -R $(filter-out deb, $(wildcard build/*)) $(DESTDIR)
-	cp -R $(MANS) $(DESTDIR)/$(MANDIR)
+	umask 022 && mkdir -p $(addprefix $(DESTDIR)/, src lib include $(MANDIR))
+	install -m 644 build/$(SRC) $(DESTDIR)/src
+	install -m 644 build/include/$(notdir $(INCLUDE)) $(DESTDIR)/include
+	install -m 644 build/lib/$(LIB_STATIC) $(DESTDIR)/lib
+	install -m 755 build/lib/$(LIB_VERSION) $(DESTDIR)/lib
+	umask 022 && ln -sf $(LIB_VERSION) $(DESTDIR)/lib/$(LIB_BASE)
+	install -m 644 $(MANS) $(DESTDIR)/$(MANDIR)
 
+# ldconfig needs root, so also create the link that it would
 ifeq ($(OS),Linux)
-	ldconfig $(DESTDIR)/lib
+	ln -sf $(LIB_VERSION) $(DESTDIR)/lib/$(LIB_MAJOR)
+	@PATH="$$PATH:/usr/sbin:/sbin" ldconfig $(DESTDIR)/lib || echo "Could not run ldconfig, which needs root. Set LD_LIBRARY_PATH instead, as README.md explains."
 endif
 
 .PHONY: clean
@@ -143,5 +162,5 @@ version:
 uninstall:
 	rm -f $(DESTDIR)/include/cs50.h
 	rm -rf $(DESTDIR)/src/cs50.c
-	rm -f $(addprefix $(DESTDIR)/lib/, $(LIB_BASE) $(LIB_MAJOR) $(LIB_VERSION))
-	rm -f $(addprefix $(DESTDIR)/$(MANDIR)/, get_*.3)
+	rm -f $(addprefix $(DESTDIR)/lib/, $(LIB_BASE) $(LIB_MAJOR) $(LIB_VERSION) $(LIB_STATIC))
+	rm -f $(addprefix $(DESTDIR)/$(MANDIR)/, $(notdir $(MANS)))

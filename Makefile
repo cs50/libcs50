@@ -29,7 +29,9 @@ else ifeq ($(OS),Darwin)
 	LIB_BASE := $(BASENAME).dylib
 	LIB_MAJOR := $(BASENAME)-$(MAJOR_VERSION).dylib
 	LIB_VERSION := $(BASENAME)-$(VERSION).dylib
-	LINKER_FLAGS := -Wl,-install_name,$(LIB_VERSION)
+	# Programs look for the library at this path when they start. The library must be
+	# rebuilt if DESTDIR changes, and the shell expands any ~ as it does when installing.
+	LINKER_FLAGS := -Wl,-install_name,"$(abspath $(shell echo $(DESTDIR)))/lib/$(LIB_VERSION)"
 endif
 
 LIBS := $(addprefix build/lib/, $(LIB_BASE) $(LIB_MAJOR) $(LIB_VERSION))

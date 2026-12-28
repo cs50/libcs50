@@ -70,12 +70,12 @@ jobs:
           # Deploy deb to ubuntu repos
           UBUNTU_REPOS=( xenial yakkety zesty artful bionic cosmic disco eoan focal groovy hirsute impish jammy kinetic lunar noble oracular plucky questing resolute )
           for repo in "${UBUNTU_REPOS[@]}"; do
-            package_cloud push "$PACKAGECLOUD_REPO"/ubuntu/"$repo" ${PWD}/artifacts/*.deb
+            package_cloud push --skip-duplicates "$PACKAGECLOUD_REPO"/ubuntu/"$repo" ${PWD}/artifacts/*.deb
           done
 
           # Deploy rpm to fedora repos
           for repo in $(seq 28 45); do
-            package_cloud push "$PACKAGECLOUD_REPO"/fedora/"$repo" ${PWD}/artifacts/*.rpm
+            package_cloud push --skip-duplicates "$PACKAGECLOUD_REPO"/fedora/"$repo" ${PWD}/artifacts/*.rpm
           done
         env:
           PACKAGECLOUD_TOKEN: ${{ secrets.PACKAGECLOUD_TOKEN }}

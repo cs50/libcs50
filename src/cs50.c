@@ -38,6 +38,11 @@
 
 #define _GNU_SOURCE
 
+// Keep MSVC from rejecting sscanf
+#ifndef _CRT_SECURE_NO_WARNINGS
+#define _CRT_SECURE_NO_WARNINGS
+#endif
+
 #include <ctype.h>
 #include <errno.h>
 #include <float.h>

@@ -6,7 +6,9 @@
 
 `make`: builds dynamic library
 
-`make deb`: builds source deb
+`make deb`: builds deb (requires [fpm](https://fpm.readthedocs.io/))
+
+`make rpm`: builds rpm (requires [fpm](https://fpm.readthedocs.io/) and `rpmbuild`)
 
 `make install`: installs the library under `/usr/local` by default (set `DESTDIR` to change that)
 

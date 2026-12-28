@@ -46,7 +46,7 @@ $ yum install libcs50
 1. `sudo make install`
 
 By default, we install to `/usr/local`. If you'd like to change the installation location, run
-`sudo DESTDIR=/path/to/install make install` as desired.
+`sudo DESTDIR=/path/to/install make install` as desired. To use your own `CFLAGS` or `LDFLAGS`, set them the same way.
 
 To install without root, run `DESTDIR=$HOME/.local make install`, then add these lines to your `.bashrc` (or `.zshrc` on a Mac):
 

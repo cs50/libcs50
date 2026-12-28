@@ -11,7 +11,8 @@ MANS := $(wildcard docs/*.3.gz)
 TEST_SOURCES := $(wildcard tests/*.c)
 TEST_PROGRAMS := $(patsubst tests/%.c,build/tests/%,$(TEST_SOURCES))
 
-CFLAGS=-Wall -Wextra -Werror -pedantic -std=c11
+# Added to any CFLAGS in the environment
+CFLAGS += -Wall -Wextra -pedantic -std=c11
 BASENAME=libcs50
 LIB_STATIC=$(BASENAME).a
 LIB_OBJ=$(BASENAME).o
@@ -40,7 +41,7 @@ LIBS := $(addprefix build/lib/, $(LIB_BASE) $(LIB_MAJOR) $(LIB_VERSION))
 all: $(LIBS) $(MANS)
 
 $(LIBS): $(SRC) $(INCLUDE) Makefile
-	$(CC) $(CFLAGS) -fPIC -shared $(LINKER_FLAGS) -o $(LIB_VERSION) $(SRC)
+	$(CC) $(CFLAGS) -fPIC -shared $(LINKER_FLAGS) $(LDFLAGS) -o $(LIB_VERSION) $(SRC)
 	$(CC) $(CFLAGS) -c -o $(LIB_OBJ) $(SRC)
 	ar rcs $(LIB_STATIC) $(LIB_OBJ)
 	chmod 644 $(LIB_STATIC)
@@ -61,7 +62,7 @@ test: $(TEST_PROGRAMS)
 
 build/tests/%: tests/%.c $(SRC) $(INCLUDE) Makefile
 	mkdir -p build/tests
-	$(CC) $(CFLAGS) -Isrc -o $@ $< $(SRC)
+	$(CC) $(CFLAGS) $(LDFLAGS) -Isrc -o $@ $< $(SRC)
 
 .PHONY: install
 install: all

@@ -1,4 +1,4 @@
-VERSION := 11.0.5
+VERSION := 11.0.6
 MAJOR_VERSION := $(shell echo $(VERSION) | cut -d'.' -f1)
 
 # installation directory (/usr/local by default)

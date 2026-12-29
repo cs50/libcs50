@@ -58,30 +58,18 @@ export LIBRARY_PATH=$HOME/.local/lib
 export LD_LIBRARY_PATH=$HOME/.local/lib
 ```
 
-### On Windows OS
+### Windows
 
-##### Prerequisites ([how](https://code.visualstudio.com/docs/cpp/config-mingw#_prerequisites))
+Native Windows isn't officially supported. Use https://cs50.dev instead, or install [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) with Ubuntu and follow the steps for Ubuntu above.
 
-* Install MinGM
-* Add the path to your Mingw-w64 bin folder to  the Windows PATH environment variable
+If you have MinGW-w64 ([how to install it](https://code.visualstudio.com/docs/cpp/config-mingw#_installing-the-mingw-w64-toolchain)), you can also compile the library along with your program:
 
-##### Steps
+1. Download the latest release from https://github.com/cs50/libcs50/releases
+1. Copy `cs50.c` and `cs50.h` from its `src` folder to the folder with your program
+1. `gcc -I. program.c cs50.c -o program`
+1. `.\program`
 
-0. Add files [cs50.h](https://github.com/cs50/libcs50/blob/main/src/cs50.h), [cs50.c](https://github.com/cs50/libcs50/blob/main/src/cs50.c)
-1. Include cs50.h
-
-        #include "cs50.h"
-
-2. Compiler (Command line)
-
-        gcc -o myCode myCode.c cs50.c
-
-3. Run Program (Command line)
-
-        .\myCode
-
-More and [Source](https://github.com/cs50/libcs50/issues/189#issuecomment-737173845)
-
+On Windows, a `long` has only 32 bits, so use `get_long_long` for larger numbers.
 
 ## Troubleshooting
 1. If, when compiling a program, you see `/usr/bin/ld: cannot find -lcs50`:

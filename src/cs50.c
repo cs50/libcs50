@@ -57,12 +57,6 @@
 
 #include "cs50.h"
 
-// Disable warnings from some compilers about the way we use variadic arguments
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wformat-security"
-#endif
-
 /**
  * Number of strings allocated by get_string.
  */
@@ -481,8 +475,3 @@ INITIALIZER(setup)
     setvbuf(stdout, NULL, _IONBF, 0);
     atexit(teardown);
 }
-
-// Re-enable warnings
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#endif

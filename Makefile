@@ -78,6 +78,14 @@ build/tests/%: tests/%.c $(SRC) $(INCLUDE) Makefile
 	mkdir -p build/tests
 	$(CC) $(CFLAGS) $(LDFLAGS) -Isrc -o $@ $< $(SRC)
 
+# Check what the functions print and return, including when they ask again. On arm64, as on
+# newer Macs, this can't tell if a va_list is used twice, so CI runs it on amd64 as well.
+# The output is compared even after a crash, to show which function was running.
+.PHONY: check
+check: build/tests/check
+	build/tests/check < tests/check.in > build/tests/check.out; status=$$?; \
+	diff -u tests/check.out build/tests/check.out && exit $$status
+
 .PHONY: install
 install: all
 	umask 022 && mkdir -p $(addprefix $(DESTDIR)/, src lib include $(MANDIR))

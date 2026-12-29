@@ -28,6 +28,7 @@ jobs:
             "apt-get update && \
             apt-get -qq install -y build-essential gem rpm ruby-full && \
             gem install fpm package_cloud && \
+            make check && \
             make deb && \
             make rpm && \
             cp build/deb/*.deb /artifacts && \
@@ -53,6 +54,7 @@ jobs:
             "apt-get update && \
             apt-get -qq install -y build-essential gem rpm ruby-full && \
             gem install fpm && \
+            make check && \
             make deb && \
             make rpm && \
             cp build/deb/*.deb /artifacts && \

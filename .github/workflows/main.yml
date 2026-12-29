@@ -28,6 +28,7 @@ jobs:
             "apt-get update && \
             apt-get -qq install -y build-essential gem rpm ruby-full && \
             gem install fpm package_cloud && \
+            make check && \
             make deb && \
             make rpm && \
             cp build/deb/*.deb /artifacts && \
@@ -53,6 +54,7 @@ jobs:
             "apt-get update && \
             apt-get -qq install -y build-essential gem rpm ruby-full && \
             gem install fpm && \
+            make check && \
             make deb && \
             make rpm && \
             cp build/deb/*.deb /artifacts && \
@@ -62,8 +64,29 @@ jobs:
           # Used by the Deploy step
           sudo gem install package_cloud
 
+      - name: Extract version from Makefile
+        id: make_version
+        run: |
+          echo "version=$(make version)" >> $GITHUB_OUTPUT
+
+      - name: Check if this version is already released
+        id: release
+        run: |
+
+          # The release is created last, so if it exists, the packages were published, too.
+          # If this can't be determined, publish, since a deploy skips existing packages.
+          if gh api --silent "repos/$GITHUB_REPOSITORY/releases/tags/$TAG"; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "::notice::$TAG is already released, so it won't be published again. To release a new version, change VERSION in the Makefile."
+          else
+            echo "No release of $TAG found."
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.make_version.outputs.version }}
+
       - name: Deploy
-        if: ${{ github.ref == 'refs/heads/main' }}
+        if: ${{ github.ref == 'refs/heads/main' && steps.release.outputs.exists != 'true' }}
         run: |
           PACKAGECLOUD_REPO="cs50/repo"
 
@@ -80,13 +103,8 @@ jobs:
         env:
           PACKAGECLOUD_TOKEN: ${{ secrets.PACKAGECLOUD_TOKEN }}
 
-      - name: Extract version from Makefile
-        id: make_version
-        run: |
-          echo "version=$(make version)" >> $GITHUB_OUTPUT
-
       - name: Create Release
-        if: ${{ github.ref == 'refs/heads/main' }}
+        if: ${{ github.ref == 'refs/heads/main' && steps.release.outputs.exists != 'true' }}
         uses: actions/github-script@v9
         with:
           github-token: ${{ github.token }}
@@ -95,5 +113,5 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               tag_name: "v${{ steps.make_version.outputs.version }}",
-              tag_commitish: "${{ github.sha }}"
+              target_commitish: "${{ github.sha }}"
             })

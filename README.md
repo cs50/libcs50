@@ -14,6 +14,8 @@
 
 `make test`: compiles the interactive example programs in `tests/` into `build/tests/`.
 
+`make check`: checks what the functions print and return, including when they ask again after invalid input
+
 ### Running the examples
 
 From the repository root, run `make test` to compile the examples, then run one of the resulting programs and enter a value when prompted. For example:
@@ -122,10 +124,6 @@ int main(void)
 ## Documentation
 
 See `man get_*` after installation, or [CS50 Reference](https://reference.cs50.net/cs50/)!
-
-## TODO
-
-*   Add tests.
 
 ## Contributors
 

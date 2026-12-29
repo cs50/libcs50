@@ -1,0 +1,64 @@
+.TH get_string 3 2026-12-29 CS50 "CS50 Programmer's Manual"
+.SH NAME
+get_string \- prompt user for a string
+.SH LIBRARY
+CS50 Library for C
+.RI ( libcs50 ,\~ \-lcs50 )
+.SH SYNOPSIS
+.nf
+.B #include <cs50.h>
+.P
+.BI "char *get_string(const char *" format ", ...);"
+.fi
+.SH DESCRIPTION
+The
+.BR get_string ()
+function prompts the user for a line of text from standard input
+and returns it as a string
+.RI ( "char\~*" ),
+without its line ending,
+which can be CR (\[rs]r), LF (\[rs]n), or CRLF (\[rs]r\[rs]n).
+The string is stored on the heap,
+but the library frees its memory when the program exits.
+.P
+The prompt is formatted like
+.BR printf (3).
+.SH RETURN VALUE
+The line read from standard input, as a string.
+If the user inputs only a line ending,
+\[dq]\[dq] is returned, not NULL.
+If there is no input at all (i.e., just EOF), or upon error,
+NULL is returned.
+.SH EXAMPLES
+.EX
+#include <cs50.h>
+#include <stdio.h>
+\&
+int main(void)
+{
+    // attempt to read string from stdin
+    string s = get_string("Enter string: ");
+\&
+    // ensure string was read successfully
+    if (s == NULL)
+    {
+        return 1;
+    }
+\&
+    string next = get_string("You just entered %s. Enter another string: ", s);
+\&
+    if (next == NULL)
+    {
+        return 1;
+    }
+\&
+    printf("The last string you entered was %s\[rs]n", next);
+}
+.EE
+.SH SEE ALSO
+.BR get_char (3),
+.BR get_double (3),
+.BR get_float (3),
+.BR get_int (3),
+.BR get_long (3),
+.BR printf (3)

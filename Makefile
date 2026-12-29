@@ -1,4 +1,4 @@
-VERSION := 11.0.5
+VERSION := 11.0.6
 MAJOR_VERSION := $(shell echo $(VERSION) | cut -d'.' -f1)
 
 # installation directory (/usr/local by default)
@@ -7,7 +7,7 @@ MANDIR ?= share/man/man3
 
 SRC := src/cs50.c
 INCLUDE := src/cs50.h
-MANS := $(wildcard docs/*.3.gz)
+MANS := $(patsubst docs/%,build/man/%.gz,$(wildcard docs/*.3))
 TEST_SOURCES := $(wildcard tests/*.c)
 TEST_PROGRAMS := $(patsubst tests/%.c,build/tests/%,$(TEST_SOURCES))
 
@@ -38,7 +38,14 @@ endif
 LIBS := $(addprefix build/lib/, $(LIB_BASE) $(LIB_MAJOR) $(LIB_VERSION))
 
 .PHONY: all
-all: $(LIBS) $(MANS)
+all: supported $(LIBS) $(MANS)
+
+# Stop on other systems, where there would be no library to build
+.PHONY: supported
+supported:
+ifndef LIB_VERSION
+	$(error libcs50 can only be built on Linux and macOS, not $(or $(OS),this system). For Windows, see README.md)
+endif
 
 $(LIBS): $(SRC) $(INCLUDE) Makefile
 	$(CC) $(CFLAGS) -fPIC -shared $(LINKER_FLAGS) $(LDFLAGS) -o $(LIB_VERSION) $(SRC)
@@ -55,6 +62,13 @@ $(LIBS): $(SRC) $(INCLUDE) Makefile
 build/lib/$(LIB_BASE): build/lib/$(LIB_MAJOR)
 
 build/lib/$(LIB_MAJOR): build/lib/$(LIB_VERSION)
+
+# Don't keep a page that couldn't be compressed
+.DELETE_ON_ERROR:
+
+build/man/%.gz: docs/%
+	mkdir -p build/man
+	gzip -9 -n -c $< > $@
 
 # Compile the interactive example programs in tests/.
 .PHONY: test

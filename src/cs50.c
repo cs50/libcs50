@@ -57,12 +57,6 @@
 
 #include "cs50.h"
 
-// Disable warnings from some compilers about the way we use variadic arguments
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wformat-security"
-#endif
-
 /**
  * Number of strings allocated by get_string.
  */
@@ -80,9 +74,12 @@ static string *strings = NULL;
  * inputs only a line ending, returns "", not NULL. Returns NULL
  * upon error or no input whatsoever (i.e., just EOF). Stores string
  * on heap, but library's destructor frees memory on program's exit.
+ *
+ * Takes prompt's arguments as a va_list, as vprintf does, so that the
+ * functions below can pass along their own.
  */
-#undef get_string
-string get_string(va_list *args, const char *format, ...)
+CS50_PRINTF(1, 0)
+static string vget_string(const char *format, va_list ap)
 {
     // Check whether we have room for another string
     if (allocations == SIZE_MAX / sizeof (string))
@@ -105,32 +102,7 @@ string get_string(va_list *args, const char *format, ...)
     // Prompt user
     if (format != NULL)
     {
-        // Initialize variadic argument list
-        va_list ap;
-
-        // Students' code will pass in printf-like arguments as variadic
-        // parameters. The student-facing get_string macro always sets args to
-        // NULL. In this case, we initialize the list of variadic parameters
-        // the standard way with va_start.
-        if (args == NULL)
-        {
-            va_start(ap, format);
-        }
-
-        // When functions in this library call get_string they will have
-        // already stored their variadic parameters in a `va_list` and so they
-        // just pass that in by pointer.
-        else
-        {
-            // Put a copy of argument list in ap so it is not consumed by vprintf
-            va_copy(ap, *args);
-        }
-
-        // Print prompt
         vprintf(format, ap);
-
-        // Clean up argument list
-        va_end(ap);
     }
 
     // Iteratively get characters from standard input, checking for CR (Mac OS), LF (Linux), and CRLF (Windows)
@@ -217,23 +189,46 @@ string get_string(va_list *args, const char *format, ...)
 }
 
 /**
+ * Called by programs via the macro in cs50.h, which always passes NULL for
+ * args. Its signature can't change without breaking compiled programs.
+ */
+#undef get_string
+string get_string(va_list *args, const char *format, ...)
+{
+    // Use prompt's own arguments, unless passed a list of them
+    va_list ap;
+    if (args == NULL)
+    {
+        va_start(ap, format);
+    }
+    else
+    {
+        va_copy(ap, *args);
+    }
+
+    // Get line of text
+    string s = vget_string(format, ap);
+    va_end(ap);
+    return s;
+}
+
+/**
  * Prompts user for a line of text from standard input and returns the
  * equivalent char; if text is not a single char, user is prompted
  * to retry. If line can't be read, returns CHAR_MAX.
  */
 char get_char(const char *format, ...)
 {
-    va_list ap;
-    va_start(ap, format);
-
     // Try to get a char from user
     while (true)
     {
         // Get line of text, returning CHAR_MAX on failure
-        string line = get_string(&ap, format);
+        va_list ap;
+        va_start(ap, format);
+        string line = vget_string(format, ap);
+        va_end(ap);
         if (line == NULL)
         {
-            va_end(ap);
             return CHAR_MAX;
         }
 
@@ -241,7 +236,6 @@ char get_char(const char *format, ...)
         char c, d;
         if (sscanf(line, "%c%c", &c, &d) == 1)
         {
-            va_end(ap);
             return c;
         }
     }
@@ -255,17 +249,16 @@ char get_char(const char *format, ...)
  */
 double get_double(const char *format, ...)
 {
-    va_list ap;
-    va_start(ap, format);
-
     // Try to get a double from user
     while (true)
     {
         // Get line of text, returning DBL_MAX on failure
-        string line = get_string(&ap, format);
+        va_list ap;
+        va_start(ap, format);
+        string line = vget_string(format, ap);
+        va_end(ap);
         if (line == NULL)
         {
-            va_end(ap);
             return DBL_MAX;
         }
 
@@ -280,7 +273,6 @@ double get_double(const char *format, ...)
                 // Disallow hexadecimal and exponents
                 if (strcspn(line, "XxEePp") == strlen(line))
                 {
-                    va_end(ap);
                     return d;
                 }
             }
@@ -296,18 +288,16 @@ double get_double(const char *format, ...)
  */
 float get_float(const char *format, ...)
 {
-    va_list ap;
-    va_start(ap, format);
-
     // Try to get a float from user
     while (true)
     {
         // Get line of text, returning FLT_MAX on failure
-        string line = get_string(&ap, format);
-
+        va_list ap;
+        va_start(ap, format);
+        string line = vget_string(format, ap);
+        va_end(ap);
         if (line == NULL)
         {
-            va_end(ap);
             return FLT_MAX;
         }
 
@@ -322,7 +312,6 @@ float get_float(const char *format, ...)
                 // Disallow hexadecimal and exponents
                 if (strcspn(line, "XxEePp") == strlen(line))
                 {
-                    va_end(ap);
                     return f;
                 }
             }
@@ -338,17 +327,16 @@ float get_float(const char *format, ...)
  */
 int get_int(const char *format, ...)
 {
-    va_list ap;
-    va_start(ap, format);
-
     // Try to get an int from user
     while (true)
     {
         // Get line of text, returning INT_MAX on failure
-        string line = get_string(&ap, format);
+        va_list ap;
+        va_start(ap, format);
+        string line = vget_string(format, ap);
+        va_end(ap);
         if (line == NULL)
         {
-            va_end(ap);
             return INT_MAX;
         }
 
@@ -360,7 +348,6 @@ int get_int(const char *format, ...)
             long n = strtol(line, &tail, 10);
             if (errno == 0 && *tail == '\0' && n >= INT_MIN && n < INT_MAX)
             {
-                va_end(ap);
                 return n;
             }
         }
@@ -375,17 +362,16 @@ int get_int(const char *format, ...)
  */
 long get_long(const char *format, ...)
 {
-    va_list ap;
-    va_start(ap, format);
-
     // Try to get a long from user
     while (true)
     {
         // Get line of text, returning LONG_MAX on failure
-        string line = get_string(&ap, format);
+        va_list ap;
+        va_start(ap, format);
+        string line = vget_string(format, ap);
+        va_end(ap);
         if (line == NULL)
         {
-            va_end(ap);
             return LONG_MAX;
         }
 
@@ -397,7 +383,6 @@ long get_long(const char *format, ...)
             long n = strtol(line, &tail, 10);
             if (errno == 0 && *tail == '\0' && n < LONG_MAX)
             {
-                va_end(ap);
                 return n;
             }
         }
@@ -412,17 +397,16 @@ long get_long(const char *format, ...)
  */
 long long get_long_long(const char *format, ...)
 {
-    va_list ap;
-    va_start(ap, format);
-
     // Try to get a long long from user
     while (true)
     {
         // Get line of text, returning LLONG_MAX on failure
-        string line = get_string(&ap, format);
+        va_list ap;
+        va_start(ap, format);
+        string line = vget_string(format, ap);
+        va_end(ap);
         if (line == NULL)
         {
-            va_end(ap);
             return LLONG_MAX;
         }
 
@@ -434,7 +418,6 @@ long long get_long_long(const char *format, ...)
             long long n = strtoll(line, &tail, 10);
             if (errno == 0 && *tail == '\0' && n < LLONG_MAX)
             {
-                va_end(ap);
                 return n;
             }
         }
@@ -492,8 +475,3 @@ INITIALIZER(setup)
     setvbuf(stdout, NULL, _IONBF, 0);
     atexit(teardown);
 }
-
-// Re-enable warnings
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#endif

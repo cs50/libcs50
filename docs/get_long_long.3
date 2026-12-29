@@ -1,0 +1,74 @@
+.TH get_long_long 3 2026-12-29 CS50 "CS50 Programmer's Manual"
+.SH NAME
+get_long_long \- prompt user for a long long
+.SH LIBRARY
+CS50 Library for C
+.RI ( libcs50 ,\~ \-lcs50 )
+.SH SYNOPSIS
+.nf
+.B #include <cs50.h>
+.P
+.BI "long long get_long_long(const char *" format ", ...);"
+.fi
+.SH DESCRIPTION
+The
+.BR get_long_long ()
+function prompts the user for a line of text from standard input
+and returns the equivalent
+.IR long\~long .
+If the text does not represent a
+.I long\~long
+or would cause overflow,
+the user is prompted again.
+.P
+The prompt is formatted like
+.BR printf (3).
+.P
+This function is deprecated in favor of
+.BR get_long (3),
+except where a
+.I long
+has only 32 bits, as on Windows.
+.SH RETURN VALUE
+The
+.I long\~long
+equivalent to the line read from standard input,
+in
+.RB [ LLONG_MIN ,\~ LLONG_MAX ).
+If a line can't be read,
+.B LLONG_MAX
+is returned.
+.SH EXAMPLES
+.EX
+#include <cs50.h>
+#include <stdio.h>
+\&
+int main(void)
+{
+    // attempt to read long long from stdin
+    long long ll = get_long_long("Enter long long: ");
+\&
+    // ensure long long was read successfully
+    if (ll == LLONG_MAX)
+    {
+        return 1;
+    }
+\&
+    long long next = get_long_long("You just entered %lli. Enter another long long: ", ll);
+\&
+    if (next == LLONG_MAX)
+    {
+        return 1;
+    }
+\&
+    printf("The last long long you entered was %lli\[rs]n", next);
+}
+.EE
+.SH SEE ALSO
+.BR get_char (3),
+.BR get_double (3),
+.BR get_float (3),
+.BR get_int (3),
+.BR get_long (3),
+.BR get_string (3),
+.BR printf (3)

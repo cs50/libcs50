@@ -1,0 +1,70 @@
+.TH get_double 3 2026-12-29 CS50 "CS50 Programmer's Manual"
+.SH NAME
+get_double \- prompt user for a double
+.SH LIBRARY
+CS50 Library for C
+.RI ( libcs50 ,\~ \-lcs50 )
+.SH SYNOPSIS
+.nf
+.B #include <cs50.h>
+.P
+.BI "double get_double(const char *" format ", ...);"
+.fi
+.SH DESCRIPTION
+The
+.BR get_double ()
+function prompts the user for a line of text from standard input
+and returns the equivalent
+.I double
+as precisely as possible.
+If the text does not represent a
+.IR double ,
+is in hexadecimal or has an exponent,
+or would cause underflow or overflow,
+the user is prompted again.
+.P
+The prompt is formatted like
+.BR printf (3).
+.SH RETURN VALUE
+The
+.I double
+equivalent to the line read from standard input,
+in
+.RB [ \-DBL_MAX ,\~ DBL_MAX ),
+as precisely as possible.
+If a line can't be read,
+.B DBL_MAX
+is returned.
+.SH EXAMPLES
+.EX
+#include <cs50.h>
+#include <stdio.h>
+\&
+int main(void)
+{
+    // attempt to read double from stdin
+    double d = get_double("Enter double: ");
+\&
+    // ensure double was read successfully
+    if (d == DBL_MAX)
+    {
+        return 1;
+    }
+\&
+    double next = get_double("You just entered %f. Enter another double: ", d);
+\&
+    if (next == DBL_MAX)
+    {
+        return 1;
+    }
+\&
+    printf("The last double you entered was %f\[rs]n", next);
+}
+.EE
+.SH SEE ALSO
+.BR get_char (3),
+.BR get_float (3),
+.BR get_int (3),
+.BR get_long (3),
+.BR get_string (3),
+.BR printf (3)

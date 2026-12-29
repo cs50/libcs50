@@ -58,6 +58,19 @@ export LIBRARY_PATH=$HOME/.local/lib
 export LD_LIBRARY_PATH=$HOME/.local/lib
 ```
 
+### Windows
+
+Native Windows isn't officially supported. Use https://cs50.dev instead, or install [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) with Ubuntu and follow the steps for Ubuntu above.
+
+If you have MinGW-w64 ([how to install it](https://code.visualstudio.com/docs/cpp/config-mingw#_installing-the-mingw-w64-toolchain)), you can also compile the library along with your program:
+
+1. Download the latest release from https://github.com/cs50/libcs50/releases
+1. Copy `cs50.c` and `cs50.h` from its `src` folder to the folder with your program
+1. `gcc -I. program.c cs50.c -o program`
+1. `.\program`
+
+On Windows, a `long` has only 32 bits, so use `get_long_long` for larger numbers.
+
 ## Troubleshooting
 1. If, when compiling a program, you see `/usr/bin/ld: cannot find -lcs50`:
 Add `export LIBRARY_PATH=/usr/local/lib` to your `.bashrc`.

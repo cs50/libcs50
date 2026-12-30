@@ -4,11 +4,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      # Emulate arm64 for the containers below
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+
       - name: Build packages for linux/arm64 platform
         run: |
-
-          # Enable an execution of different multi-architecture containers by QEMU
-          docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
 
           # Build packages on aarch64 architecture
           docker run \
